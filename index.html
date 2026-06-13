@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cyrillic Alphabet Flashcards</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg-secondary: #f5f5f4;
+    --text: #1a1a18;
+    --text-secondary: #6b6b67;
+    --text-tertiary: #9d9d99;
+    --border: rgba(0,0,0,0.12);
+    --border-secondary: rgba(0,0,0,0.22);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --green: #1D9E75;
+    --green-light: #E1F5EE;
+    --green-dark: #0F6E56;
+    --red: #D85A30;
+    --red-light: #FAECE7;
+    --red-dark: #993C1D;
+    --amber: #BA7517;
+    --amber-light: #FAEEDA;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1e1e1c;
+      --bg-secondary: #2a2a28;
+      --text: #e8e8e4;
+      --text-secondary: #a0a09c;
+      --text-tertiary: #6b6b67;
+      --border: rgba(255,255,255,0.12);
+      --border-secondary: rgba(255,255,255,0.22);
+      --green: #5DCAA5;
+      --green-light: #085041;
+      --green-dark: #9FE1CB;
+      --red: #F0997B;
+      --red-light: #4A1B0C;
+      --red-dark: #F5C4B3;
+      --amber: #EF9F27;
+      --amber-light: #412402;
+    }
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg-secondary);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .container { width: 100%; max-width: 560px; }
+
+  header { text-align: center; margin-bottom: 2rem; }
+  header h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  header p { font-size: 14px; color: var(--text-secondary); }
+
+  .mode-tabs {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .mode-tab {
+    padding: 6px 14px;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    font-size: 13px;
+    cursor: pointer;
+    background: transparent;
+    color: var(--text-secondary);
+    transition: all 0.15s;
+  }
+  .mode-tab.active { background: var(--bg); border-color: var(--border-secondary); color: var(--text); }
+  .mode-tab:hover:not(.active) { background: var(--bg); }
+
+  .stats {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+  }
+  .stat-val { font-weight: 500; color: var(--text); }
+
+  .progress-bar {
+    height: 4px;
+    background: var(--bg-secondary);
+    border-radius: 2px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+    border: 0.5px solid var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  /* Infinite badge */
+  .infinite-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: var(--radius-md);
+    background: var(--amber-light);
+    color: var(--amber);
+    margin-bottom: 1rem;
+    font-weight: 500;
+  }
+
+  /* Card */
+  .card-scene {
+    perspective: 800px;
+    width: 240px;
+    height: 240px;
+    margin: 0 auto 1.5rem;
+    cursor: pointer;
+  }
+  .card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform 0.5s ease;
+    border-radius: var(--radius-lg);
+  }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    user-select: none;
+  }
+  .card-back { transform: rotateY(180deg); }
+  .card-letter { font-size: 96px; font-weight: 500; color: var(--text); line-height: 1; }
+  .card-hint { font-size: 13px; color: var(--text-tertiary); }
+  .card-answer { font-size: 32px; font-weight: 500; color: var(--text); }
+  .card-sound { font-size: 14px; color: var(--text-secondary); text-align: center; padding: 0 16px; }
+  .card-example { font-size: 13px; color: var(--text-tertiary); text-align: center; padding: 0 16px; }
+
+  .flip-label { text-align: center; font-size: 13px; color: var(--text-tertiary); margin-bottom: 1rem; min-height: 20px; }
+
+  .btn-row { display: flex; gap: 10px; justify-content: center; margin-bottom: 0.75rem; }
+  .btn {
+    padding: 8px 20px;
+    border: 0.5px solid var(--border-secondary);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: var(--bg-secondary); }
+  .btn:active { transform: scale(0.98); }
+  .btn-correct { border-color: var(--green); color: var(--green-dark); }
+  .btn-wrong { border-color: var(--red); color: var(--red-dark); }
+  .btn-active { border-color: var(--amber); color: var(--amber); }
+
+  /* Complete screen */
+  .complete-msg {
+    text-align: center;
+    padding: 3rem 1rem;
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .complete-emoji { font-size: 48px; margin-bottom: 12px; }
+  .complete-msg h2 { font-size: 20px; font-weight: 500; margin-bottom: 8px; }
+  .complete-msg p { color: var(--text-secondary); font-size: 14px; margin-bottom: 1.5rem; }
+  .complete-btns { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+  /* Per-letter scorecard */
+  .scorecard {
+    margin-top: 2rem;
+    background: var(--bg);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .scorecard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border-bottom: 0.5px solid var(--border);
+    cursor: pointer;
+  }
+  .scorecard-header h3 { font-size: 14px; font-weight: 500; }
+  .scorecard-header span { font-size: 13px; color: var(--text-tertiary); }
+  .scorecard-body { padding: 12px 16px; }
+  .letter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+    gap: 8px;
+  }
+  .letter-tile {
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 8px 6px 6px;
+    text-align: center;
+    background: var(--bg-secondary);
+    transition: background 0.2s;
+  }
+  .letter-tile .lt-cyr { font-size: 22px; font-weight: 500; line-height: 1.2; color: var(--text); }
+  .letter-tile .lt-latin { font-size: 11px; color: var(--text-tertiary); margin-bottom: 4px; }
+  .letter-tile .lt-bar {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--border);
+    overflow: hidden;
+    margin-bottom: 3px;
+  }
+  .letter-tile .lt-bar-fill { height: 100%; border-radius: 2px; transition: width 0.4s; }
+  .letter-tile .lt-counts { font-size: 10px; color: var(--text-tertiary); }
+  .letter-tile.good { border-color: var(--green); background: var(--green-light); }
+  .letter-tile.good .lt-bar-fill { background: var(--green); }
+  .letter-tile.bad { border-color: var(--red); background: var(--red-light); }
+  .letter-tile.bad .lt-bar-fill { background: var(--red); }
+  .letter-tile.neutral .lt-bar-fill { background: var(--text-tertiary); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>Кириллица — Cyrillic</h1>
+    <p>Tap a card to reveal, then mark how you did</p>
+  </header>
+
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="setMode('cyr-to-latin')">Cyrillic → Sound</button>
+    <button class="mode-tab" onclick="setMode('latin-to-cyr')">Sound → Cyrillic</button>
+    <button class="mode-tab" onclick="setMode('all')">Full deck</button>
+    <button class="mode-tab" id="tab-infinite" onclick="setMode('infinite')">
+      <i class="ti ti-infinity" aria-hidden="true"></i> Infinite
+    </button>
+  </div>
+
+  <div id="infinite-badge" class="infinite-badge" style="display:none;justify-content:center;width:100%">
+    <i class="ti ti-infinity" aria-hidden="true"></i> Infinite mode — keeps going forever
+  </div>
+
+  <div class="stats">
+    <span><span class="stat-val" id="correct-count">0</span> correct</span>
+    <span><span class="stat-val" id="wrong-count">0</span> missed</span>
+    <span id="remain-stat"><span class="stat-val" id="remain-count">0</span> left</span>
+  </div>
+
+  <div class="progress-bar" id="progress-bar-wrap">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <!-- Main practice area -->
+  <div id="main-area">
+    <div class="card-scene" onclick="flipCard()" role="button" aria-label="Flashcard — tap to flip">
+      <div class="card-inner" id="card-inner">
+        <div class="card-face card-front">
+          <div class="card-letter" id="front-letter">А</div>
+          <div class="card-hint">tap to reveal</div>
+        </div>
+        <div class="card-face card-back">
+          <div class="card-answer" id="back-answer"></div>
+          <div class="card-sound" id="back-sound"></div>
+          <div class="card-example" id="back-example"></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="flip-label" id="flip-label">Tap card to see the sound</p>
+
+    <div class="btn-row" id="answer-btns" style="display:none">
+      <button class="btn btn-wrong" onclick="answer(false)">
+        <i class="ti ti-x" aria-hidden="true"></i> Missed it
+      </button>
+      <button class="btn btn-correct" onclick="answer(true)">
+        <i class="ti ti-check" aria-hidden="true"></i> Got it
+      </button>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn" onclick="skipCard()">Skip <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+      <button class="btn" id="stop-infinite-btn" onclick="stopInfinite()" style="display:none">
+        <i class="ti ti-player-stop" aria-hidden="true"></i> Stop
+      </button>
+    </div>
+  </div>
+
+  <!-- Complete screen (not shown in infinite mode) -->
+  <div id="complete-area" style="display:none">
+    <div class="complete-msg">
+      <div class="complete-emoji">🎉</div>
+      <h2>Round complete!</h2>
+      <p id="complete-stats"></p>
+      <div class="complete-btns">
+        <button class="btn" onclick="restart()">
+          <i class="ti ti-refresh" aria-hidden="true"></i> Practice again
+        </button>
+        <button class="btn" id="practice-wrong-btn" onclick="practiceWrong()" style="display:none">
+          <i class="ti ti-alert-triangle" aria-hidden="true"></i> Review missed cards
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Per-letter scorecard (always visible once any answers given) -->
+  <div class="scorecard" id="scorecard" style="display:none">
+    <div class="scorecard-header" onclick="toggleScorecard()">
+      <h3>Per-letter scores</h3>
+      <span id="scorecard-toggle-label">hide <i class="ti ti-chevron-up" aria-hidden="true"></i></span>
+    </div>
+    <div class="scorecard-body" id="scorecard-body">
+      <div class="letter-grid" id="letter-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const alphabet = [
+  {cyr:"А",latin:"A",sound:"like 'a' in father",example:"Арбуз — watermelon"},
+  {cyr:"Б",latin:"B",sound:"like 'b' in boat",example:"Банан — banana"},
+  {cyr:"В",latin:"V",sound:"like 'v' in voice",example:"Вода — water"},
+  {cyr:"Г",latin:"G",sound:"like 'g' in go",example:"Город — city"},
+  {cyr:"Д",latin:"D",sound:"like 'd' in door",example:"Дом — house"},
+  {cyr:"Е",latin:"Ye",sound:"like 'ye' in yet",example:"Ель — fir tree"},
+  {cyr:"Ё",latin:"Yo",sound:"like 'yo' in yolk",example:"Ёж — hedgehog"},
+  {cyr:"Ж",latin:"Zh",sound:"like 's' in measure",example:"Журнал — magazine"},
+  {cyr:"З",latin:"Z",sound:"like 'z' in zoo",example:"Зима — winter"},
+  {cyr:"И",latin:"I",sound:"like 'ee' in see",example:"Имя — name"},
+  {cyr:"Й",latin:"Y",sound:"short 'y' like in boy",example:"Йога — yoga"},
+  {cyr:"К",latin:"K",sound:"like 'k' in key",example:"Кот — cat"},
+  {cyr:"Л",latin:"L",sound:"like 'l' in lamp",example:"Луна — moon"},
+  {cyr:"М",latin:"M",sound:"like 'm' in map",example:"Мама — mom"},
+  {cyr:"Н",latin:"N",sound:"like 'n' in note",example:"Нос — nose"},
+  {cyr:"О",latin:"O",sound:"like 'o' in more",example:"Окно — window"},
+  {cyr:"П",latin:"P",sound:"like 'p' in park",example:"Парк — park"},
+  {cyr:"Р",latin:"R",sound:"rolled 'r'",example:"Река — river"},
+  {cyr:"С",latin:"S",sound:"like 's' in sun",example:"Слово — word"},
+  {cyr:"Т",latin:"T",sound:"like 't' in top",example:"Тигр — tiger"},
+  {cyr:"У",latin:"U",sound:"like 'oo' in moon",example:"Утро — morning"},
+  {cyr:"Ф",latin:"F",sound:"like 'f' in fox",example:"Фото — photo"},
+  {cyr:"Х",latin:"Kh",sound:"like 'ch' in Bach",example:"Хлеб — bread"},
+  {cyr:"Ц",latin:"Ts",sound:"like 'ts' in cats",example:"Цвет — color"},
+  {cyr:"Ч",latin:"Ch",sound:"like 'ch' in chair",example:"Чай — tea"},
+  {cyr:"Ш",latin:"Sh",sound:"like 'sh' in shop",example:"Школа — school"},
+  {cyr:"Щ",latin:"Shch",sound:"like 'shch' in fresh cheese",example:"Щука — pike (fish)"},
+  {cyr:"Ъ",latin:"(hard sign)",sound:"silent — hardens prior consonant",example:"Объект — object"},
+  {cyr:"Ы",latin:"Y",sound:"like 'i' in bit (deeper)",example:"Мы — we"},
+  {cyr:"Ь",latin:"(soft sign)",sound:"silent — softens prior consonant",example:"День — day"},
+  {cyr:"Э",latin:"E",sound:"like 'e' in bed",example:"Это — this"},
+  {cyr:"Ю",latin:"Yu",sound:"like 'yu' in yule",example:"Юг — south"},
+  {cyr:"Я",latin:"Ya",sound:"like 'ya' in yard",example:"Яблоко — apple"},
+];
+
+// Per-letter score tracking: { cyr: { correct: 0, wrong: 0 } }
+const letterScores = {};
+alphabet.forEach(a => { letterScores[a.cyr] = { correct: 0, wrong: 0 }; });
+
+let deck = [], wrong = [], correct = 0, wrongCount = 0, currentIdx = 0;
+let mode = 'cyr-to-latin', flipped = false;
+let infiniteMode = false;
+let scorecardOpen = true;
+let anyAnswered = false;
+
+function setMode(m) {
+  mode = m;
+  infiniteMode = (m === 'infinite');
+  const tabs = ['cyr-to-latin','latin-to-cyr','all','infinite'];
+  document.querySelectorAll('.mode-tab').forEach((t, i) => {
+    t.classList.toggle('active', tabs[i] === m);
+  });
+  document.getElementById('infinite-badge').style.display = infiniteMode ? 'flex' : 'none';
+  document.getElementById('stop-infinite-btn').style.display = infiniteMode ? '' : 'none';
+  document.getElementById('remain-stat').style.display = infiniteMode ? 'none' : '';
+  document.getElementById('progress-bar-wrap').style.display = infiniteMode ? 'none' : '';
+  restart();
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function nextInfiniteLetter() {
+  // Weighted random: letters with lower accuracy get picked more often
+  const weights = alphabet.map(a => {
+    const s = letterScores[a.cyr];
+    const total = s.correct + s.wrong;
+    if (total === 0) return 3;  // unseen letters get a boost
+    const pct = s.correct / total;
+    return Math.max(0.5, 3 - pct * 2.5); // range ~0.5–3
+  });
+  const sum = weights.reduce((a, b) => a + b, 0);
+  let r = Math.random() * sum;
+  for (let i = 0; i < alphabet.length; i++) {
+    r -= weights[i];
+    if (r <= 0) return alphabet[i];
+  }
+  return alphabet[alphabet.length - 1];
+}
+
+function restart() {
+  if (infiniteMode) {
+    deck = [nextInfiniteLetter()];
+  } else {
+    deck = shuffle(alphabet);
+  }
+  wrong = []; correct = 0; wrongCount = 0; currentIdx = 0;
+  document.getElementById('complete-area').style.display = 'none';
+  document.getElementById('main-area').style.display = '';
+  showCard();
+}
+
+function practiceWrong() {
+  if (wrong.length === 0) return;
+  deck = shuffle(wrong);
+  wrong = []; correct = 0; wrongCount = 0; currentIdx = 0;
+  document.getElementById('complete-area').style.display = 'none';
+  document.getElementById('main-area').style.display = '';
+  showCard();
+}
+
+function stopInfinite() {
+  showComplete();
+}
+
+function showCard() {
+  if (!infiniteMode && currentIdx >= deck.length) { showComplete(); return; }
+
+  if (infiniteMode) {
+    // Always have the current card ready; pre-fetch next
+    if (currentIdx >= deck.length) {
+      deck.push(nextInfiniteLetter());
+    }
+  }
+
+  const card = deck[currentIdx];
+  flipped = false;
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('answer-btns').style.display = 'none';
+  document.getElementById('flip-label').style.display = '';
+
+  populateFront(card);
+  populateBack(card);
+  updateStats();
+}
+
+function flipCard() {
+  if (flipped) return;
+  flipped = true;
+  document.getElementById('card-inner').classList.add('flipped');
+  document.getElementById('answer-btns').style.display = 'flex';
+  document.getElementById('flip-label').style.display = 'none';
+}
+
+function answer(gotIt) {
+  const card = deck[currentIdx];
+  if (gotIt) {
+    correct++;
+    letterScores[card.cyr].correct++;
+  } else {
+    wrongCount++;
+    letterScores[card.cyr].wrong++;
+    if (!infiniteMode) wrong.push(card);
+  }
+  anyAnswered = true;
+  currentIdx++;
+
+  if (infiniteMode) {
+    deck.push(nextInfiniteLetter());
+  }
+
+  updateScorecard();
+  advanceCard();
+}
+
+function skipCard() {
+  currentIdx++;
+  if (infiniteMode) deck.push(nextInfiniteLetter());
+  advanceCard();
+}
+
+function advanceCard() {
+  const inner = document.getElementById('card-inner');
+  document.getElementById('answer-btns').style.display = 'none';
+  document.getElementById('flip-label').style.display = '';
+
+  const nextCard = deck[currentIdx];
+  if (!nextCard && !infiniteMode) { showComplete(); return; }
+
+  if (!flipped) {
+    // Card never flipped — just update both sides directly and show
+    showCard();
+    return;
+  }
+
+  // Stage 1: card is showing back face — update the FRONT (hidden) with new question
+  populateFront(nextCard);
+
+  // Stage 2: flip back to front
+  inner.classList.remove('flipped');
+  inner.addEventListener('transitionend', function handler() {
+    inner.removeEventListener('transitionend', handler);
+    // Now front is visible — update the BACK (now hidden) with new answer
+    populateBack(nextCard);
+    flipped = false;
+    updateStats();
+  });
+}
+
+function populateFront(card) {
+  const frontLetter = document.getElementById('front-letter');
+  if (mode === 'latin-to-cyr') {
+    frontLetter.style.fontSize = '22px';
+    frontLetter.textContent = card.latin + ' (' + card.sound + ')';
+    document.getElementById('flip-label').textContent = 'Tap to see the Cyrillic letter';
+  } else {
+    frontLetter.style.fontSize = '96px';
+    frontLetter.textContent = card.cyr;
+    document.getElementById('flip-label').textContent = 'Tap to see the sound';
+  }
+}
+
+function populateBack(card) {
+  if (mode === 'latin-to-cyr') {
+    document.getElementById('back-answer').style.fontSize = '72px';
+    document.getElementById('back-answer').textContent = card.cyr;
+    document.getElementById('back-sound').textContent = card.example;
+    document.getElementById('back-example').textContent = '';
+  } else {
+    document.getElementById('back-answer').style.fontSize = '32px';
+    document.getElementById('back-answer').textContent = card.latin;
+    document.getElementById('back-sound').textContent = card.sound;
+    document.getElementById('back-example').textContent = card.example;
+  }
+}
+
+function updateStats() {
+  const total = deck.length;
+  document.getElementById('correct-count').textContent = correct;
+  document.getElementById('wrong-count').textContent = wrongCount;
+  if (!infiniteMode) {
+    document.getElementById('remain-count').textContent = Math.max(0, total - currentIdx);
+    document.getElementById('progress-fill').style.width =
+      (total > 0 ? Math.round(currentIdx / total * 100) : 0) + '%';
+  }
+}
+
+function showComplete() {
+  document.getElementById('main-area').style.display = 'none';
+  document.getElementById('complete-area').style.display = '';
+  const total = correct + wrongCount;
+  const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+  document.getElementById('complete-stats').textContent =
+    correct + ' correct, ' + wrongCount + ' missed — ' + pct + '% score';
+  document.getElementById('practice-wrong-btn').style.display =
+    (!infiniteMode && wrong.length > 0) ? '' : 'none';
+  updateStats();
+  updateScorecard();
+}
+
+/* Scorecard */
+function updateScorecard() {
+  if (!anyAnswered) return;
+  document.getElementById('scorecard').style.display = '';
+  if (!scorecardOpen) return;
+
+  const grid = document.getElementById('letter-grid');
+  grid.innerHTML = '';
+
+  alphabet.forEach(a => {
+    const s = letterScores[a.cyr];
+    const total = s.correct + s.wrong;
+    const pct = total > 0 ? Math.round(s.correct / total * 100) : 0;
+
+    let tileClass = 'letter-tile';
+    if (total > 0) {
+      if (pct >= 70) tileClass += ' good';
+      else if (pct < 50) tileClass += ' bad';
+      else tileClass += ' neutral';
+    }
+
+    const tile = document.createElement('div');
+    tile.className = tileClass;
+    tile.innerHTML = `
+      <div class="lt-cyr">${a.cyr}</div>
+      <div class="lt-latin">${a.latin}</div>
+      <div class="lt-bar"><div class="lt-bar-fill" style="width:${total > 0 ? pct : 0}%"></div></div>
+      <div class="lt-counts">${total > 0 ? s.correct + '/' + total : '—'}</div>
+    `;
+    grid.appendChild(tile);
+  });
+}
+
+function toggleScorecard() {
+  scorecardOpen = !scorecardOpen;
+  document.getElementById('scorecard-body').style.display = scorecardOpen ? '' : 'none';
+  document.getElementById('scorecard-toggle-label').innerHTML = scorecardOpen
+    ? 'hide <i class="ti ti-chevron-up" aria-hidden="true"></i>'
+    : 'show <i class="ti ti-chevron-down" aria-hidden="true"></i>';
+  if (scorecardOpen) updateScorecard();
+}
+
+restart();
+</script>
+</body>
+</html>
